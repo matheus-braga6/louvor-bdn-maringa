@@ -9,6 +9,11 @@ function getEngine() {
   return engine
 }
 
+/** Para click e pad (com fade), se o Worship Live já foi aberto nesta aba. */
+export function stopWorshipLive() {
+  if (engine) void engine.stopAllSmooth()
+}
+
 export function useWorshipLive() {
   const instance = getEngine()
   const snap = useSyncExternalStore(instance.subscribe, instance.getSnapshot)

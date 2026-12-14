@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { setCaptureSession } from '@/lib/audioSession'
 import { detectPitch } from './pitch'
 
 type Status = 'idle' | 'starting' | 'listening' | 'error'
@@ -34,6 +35,7 @@ export function useTuner() {
   const release = useCallback(() => {
     const current = audio.current
     if (!current) return
+    setCaptureSession(false)
     clearInterval(current.timer)
     current.stream.getTracks().forEach((track) => track.stop())
     void current.context.close()
@@ -55,6 +57,8 @@ export function useTuner() {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error('O microfone só funciona com o site em HTTPS (ou em localhost).')
       }
+      // iOS: o Worship Live pode ter deixado a sessão em "playback", que não grava
+      setCaptureSession(true)
       // Sem filtros de voz: eles distorcem a afinação
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -86,11 +90,17 @@ export function useTuner() {
       audio.current = { context, stream, analyser, buffer, timer }
       setStatus('listening')
     } catch (err) {
+      setCaptureSession(false)
       release()
       setError(microphoneError(err))
       setStatus('error')
     }
   }, [release])
+
+  // Ao abrir o afinador, para o Worship Live (import dinâmico: não carrega o motor à toa)
+  useEffect(() => {
+    void import('@/features/worship-live/useWorshipLive').then((m) => m.stopWorshipLive())
+  }, [])
 
   // Ao sair da tela, desliga o microfone
   useEffect(() => release, [release])

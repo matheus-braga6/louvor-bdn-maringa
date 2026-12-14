@@ -2,7 +2,9 @@
 // Toda a síntese (click e pad), os tempos e as regras de bloqueio seguem o original.
 // A interface (React) só lê o `Snapshot` e chama os métodos públicos.
 
-export const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'] as const
+import { preferPlaybackSession } from '@/lib/audioSession'
+
+export const NOTES =['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'] as const
 export type Note = (typeof NOTES)[number]
 export const METERS = ['4/4', '3/4', '2/4', '6/8', '12/8'] as const
 export type Meter = (typeof METERS)[number]
@@ -337,6 +339,8 @@ export class WorshipLiveEngine {
 
   async init() {
     void this.acquireScreenLock()
+    // iOS: sem isso o click e o pad ficam mudos com o aparelho no silencioso
+    preferPlaybackSession()
     if (!this.audio) {
       const Ctor =
         window.AudioContext ||
