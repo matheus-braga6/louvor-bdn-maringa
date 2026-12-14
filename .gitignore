@@ -1,0 +1,35 @@
+# Dependências
+node_modules
+
+# Build
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Variáveis de ambiente (nunca subir chaves)
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# Vercel / Supabase CLI
+.vercel
+supabase/.temp
+supabase/.branches
+
+# Dados reais de membros (repositório público): fora do Git
+supabase/schedules/
+scripts/*.local.mjs
+
+# PWA (gerado no modo dev do vite-plugin-pwa)
+dev-dist
