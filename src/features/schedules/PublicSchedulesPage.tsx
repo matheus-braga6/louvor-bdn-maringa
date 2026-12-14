@@ -1,5 +1,5 @@
 import { Clock, Search, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
 import { MonthNavigator } from '@/components/MonthNavigator'
 import { Card } from '@/components/ui/Card'
 import { ErrorAlert } from '@/components/ui/feedback'
@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn'
 import {
   addDays,
   currentMonth,
+  shiftMonth,
   formatDateLong,
   formatMonth,
   formatTime,
@@ -55,6 +56,7 @@ type CalendarEvent = {
 export function PublicSchedulesPage() {
   const [month, setMonth] = useState(currentMonth)
   const [selected, setSelected] = useState<string | null>(null)
+  const [slide, setSlide] = useState<1 | -1 | 0>(0)
   const [person, setPerson] = useState('')
   const [frontFilter, setFrontFilter] = useState<string[]>(loadFrontFilter)
   const range = monthRange(month)
@@ -108,8 +110,34 @@ export function PublicSchedulesPage() {
   const selectedDate = selected ?? (inMonth(today) ? today : (events[0]?.event_date ?? range.from))
 
   function changeMonth(value: MonthRef) {
+    // Direção da animação: +1 = mês seguinte (entra pela direita), -1 = anterior
+    const forward = value.year * 12 + value.month > month.year * 12 + month.month
+    setSlide(forward ? 1 : -1)
     setMonth(value)
     setSelected(null)
+  }
+
+  // Deslizar o dedo no calendário (celular): esquerda = próximo mês, direita = anterior
+  const touchStart = useRef<{ x: number; y: number; time: number } | null>(null)
+
+  function onTouchStart(event: TouchEvent<HTMLDivElement>) {
+    const touch = event.touches[0]
+    touchStart.current =
+      event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, time: Date.now() } : null
+  }
+
+  function onTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    const start = touchStart.current
+    touchStart.current = null
+    if (!start) return
+    const touch = event.changedTouches[0]
+    const dx = touch.clientX - start.x
+    const dy = touch.clientY - start.y
+    // Só gesto claramente horizontal, com distância mínima e rápido (não atrapalha rolar a página)
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - start.time > 700) {
+      return
+    }
+    changeMonth(shiftMonth(month, dx < 0 ? 1 : -1))
   }
 
   function selectDay(date: string) {
@@ -191,13 +219,24 @@ export function PublicSchedulesPage() {
       <ErrorAlert error={schedules.error ?? sources.error} className="mb-4" />
 
       {loading ? (
-        <PageLoader />
+        <PageLoader spinnerOnly />
       ) : (
         <>
           {/* Calendário */}
           {/* z-10: a prévia dos dias precisa ficar por cima dos cards de detalhe */}
-          <Card className="relative z-10 p-2 sm:p-4">
-            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+          <Card
+            className="relative z-10 touch-pan-y overflow-x-clip p-2 sm:p-4"
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
+            <div
+              key={`${month.year}-${month.month}`}
+              className={cn(
+                'grid grid-cols-7 gap-1 sm:gap-1.5',
+                slide === 1 && 'motion-safe:animate-month-next',
+                slide === -1 && 'motion-safe:animate-month-prev',
+              )}
+            >
               {WEEKDAYS.map((weekday) => (
                 <div
                   key={weekday}

@@ -22,6 +22,31 @@
   --color-brand-800: #1b3554;
   --color-brand-900: #0d2340;
   --color-brand-950: #000f22;
+
+  /* Troca de mês no calendário (setas ou deslizar o dedo) */
+  --animate-month-next: month-next 220ms ease-out;
+  --animate-month-prev: month-prev 220ms ease-out;
+
+  @keyframes month-next {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes month-prev {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 /* Cores semânticas: use estas nas telas (bg-surface, text-fg, border-line...),

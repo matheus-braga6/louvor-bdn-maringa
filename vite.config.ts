@@ -29,6 +29,9 @@ export default defineConfig({
         icons: [
           { src: '/pwa/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/pwa/icon-512.png', sizes: '512x512', type: 'image/png' },
+          // Maior, para a splash ficar nítida em telas de alta densidade.
+          // Fundo dos ícones = background_color: a splash do Android fica lisa, só com a logo.
+          { src: '/pwa/icon-1024.png', sizes: '1024x1024', type: 'image/png' },
           {
             src: '/pwa/maskable-512.png',
             sizes: '512x512',

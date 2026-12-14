@@ -34,11 +34,10 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-sm flex-col py-10">
-      <h1 className="text-center text-2xl font-semibold tracking-tight">Área do ministério</h1>
-      <p className="mt-2 text-center text-sm text-fg-muted">
-        Acesso restrito à liderança do louvor.
-      </p>
+    // Centralizado na altura da tela (descontando a barra do celular e o espaçamento da página)
+    <div className="mx-auto flex min-h-[calc(100svh-8.5rem)] max-w-sm flex-col justify-center lg:min-h-[calc(100svh-5rem)]">
+      <h1 className="text-center text-2xl font-semibold tracking-tight">Área da liderança</h1>
+      <p className="mt-2 text-center text-sm text-fg-muted">Acesso restrito para configurações</p>
 
       <Card className="mt-8 p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
